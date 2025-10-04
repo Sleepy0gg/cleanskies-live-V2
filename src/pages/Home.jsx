@@ -10,6 +10,8 @@ import SearchBox from '../components/common/SearchBox';
 import TEMPOData from '../components/nasa/TEMPOData';
 import { fetchCurrentAirQuality, fetchForecast, fetchMapData } from '../lib/realApi';
 import { loadJson, saveJson } from '../lib/storage';
+import notificationManager from '../lib/notifications';
+import { exportToJSON, exportToCSV, shareData } from '../lib/export';
 
 export default function Home() {
   const [current, setCurrent] = useState(null);
@@ -20,6 +22,7 @@ export default function Home() {
   const [forecastMode, setForecastMode] = useState('hourly');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -34,6 +37,12 @@ export default function Home() {
         setCurrent(c);
         setForecast(f);
         setMapData(m);
+        
+        // Check for air quality alerts
+        if (c?.airQuality?.aqi) {
+          const userProfile = loadJson('cs_live_profile', {});
+          await notificationManager.checkAirQualityAlerts(c.airQuality.aqi, userProfile);
+        }
       } catch (err) {
         console.error('Failed to fetch data:', err);
         setError('Failed to load air quality data. Please try again.');
@@ -46,6 +55,17 @@ export default function Home() {
   useEffect(() => {
     saveJson('cs_live_filters', filters);
   }, [filters]);
+
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showExportMenu && !event.target.closest('.export-menu')) {
+        setShowExportMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showExportMenu]);
 
   const temperature = useMemo(() => {
     if (current?.weather?.temperature == null) return '—';
@@ -115,14 +135,61 @@ export default function Home() {
               {t.charAt(0).toUpperCase()+t.slice(1)}
             </button>
           ))}
-          {tab==='forecast' && (
-            <div className="ml-auto flex items-center gap-2">
-              <span className="text-sm text-slate-300">Mode</span>
-              {['hourly','daily'].map(m => (
-                <button key={m} className={`btn-secondary ${forecastMode===m?'border-accent-cyan text-accent-cyan':''}`} onClick={()=>setForecastMode(m)}>{m}</button>
-              ))}
+          
+          <div className="ml-auto flex items-center gap-2">
+            {tab==='forecast' && (
+              <>
+                <span className="text-sm text-slate-300">Mode</span>
+                {['hourly','daily'].map(m => (
+                  <button key={m} className={`btn-secondary ${forecastMode===m?'border-accent-cyan text-accent-cyan':''}`} onClick={()=>setForecastMode(m)}>{m}</button>
+                ))}
+              </>
+            )}
+            
+            {/* Export Menu */}
+            <div className="relative export-menu">
+              <button 
+                className="btn-secondary"
+                onClick={() => setShowExportMenu(!showExportMenu)}
+              >
+                📊 Export
+              </button>
+              
+              {showExportMenu && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-slate-800 border border-white/10 rounded-lg shadow-lg z-50">
+                  <div className="p-2">
+                    <button 
+                      className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-white/10 rounded"
+                      onClick={() => {
+                        exportToJSON({ current, forecast, mapData }, `air-quality-${new Date().toISOString().split('T')[0]}.json`);
+                        setShowExportMenu(false);
+                      }}
+                    >
+                      📄 Export JSON
+                    </button>
+                    <button 
+                      className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-white/10 rounded"
+                      onClick={() => {
+                        exportToCSV(forecast, `forecast-${new Date().toISOString().split('T')[0]}.csv`);
+                        setShowExportMenu(false);
+                      }}
+                    >
+                      📊 Export CSV
+                    </button>
+                    <button 
+                      className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-white/10 rounded"
+                      onClick={() => {
+                        shareData({ current, forecast, mapData });
+                        setShowExportMenu(false);
+                      }}
+                    >
+                      🔗 Share Report
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 

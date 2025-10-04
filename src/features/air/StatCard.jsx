@@ -7,11 +7,15 @@ export default function StatCard({ label, value, unit, accent = 'cyan' }) {
   }[accent] || 'ring-accent-cyan';
 
   return (
-    <div className={`card-panel p-5 ring-1 ${ring}/40 shadow-inner-glow`}>
+    <div 
+      className={`card-panel p-5 ring-1 ${ring}/40 shadow-inner-glow`}
+      role="region"
+      aria-label={`${label}: ${value} ${unit || ''}`}
+    >
       <div className="text-sm text-slate-300">{label}</div>
       <div className="mt-2 text-2xl font-extrabold tracking-tight">
-        {value}
-        {unit && <span className="text-slate-400 text-base ml-1">{unit}</span>}
+        <span aria-hidden="true">{value}</span>
+        {unit && <span className="text-slate-400 text-base ml-1" aria-label={unit}>{unit}</span>}
       </div>
     </div>
   );

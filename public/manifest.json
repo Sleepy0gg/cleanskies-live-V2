@@ -1,0 +1,23 @@
+{
+  "name": "CleanSkies Live",
+  "short_name": "CleanSkies",
+  "description": "Real-time air quality monitoring with route planning and health recommendations",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1222",
+  "theme_color": "#22d3ee",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/src/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["weather", "health", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false
+}

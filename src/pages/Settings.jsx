@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../lib/themeProvider.jsx';
 import { loadJson, saveJson } from '../lib/storage';
 
@@ -206,6 +207,22 @@ export default function Settings() {
                   onClick={() => setMapStyle('terrain')}
                 >Terrain</button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* API Keys Section */}
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-slate-100 mb-4">API Integration</h2>
+          <div className="p-4 rounded-xl border border-white/10 bg-white/5">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-slate-300 mb-1">API Keys Management</div>
+                <div className="text-xs text-slate-400">Configure external API keys to unlock full features</div>
+              </div>
+              <Link to="/api-keys" className="btn-primary">
+                Manage API Keys
+              </Link>
             </div>
           </div>
         </div>

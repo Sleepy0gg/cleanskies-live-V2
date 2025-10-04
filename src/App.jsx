@@ -9,6 +9,7 @@ import Profile from './pages/Profile';
 import RoutePlanner from './pages/RoutePlanner';
 import About from './pages/About';
 import Settings from './pages/Settings';
+import ApiKeys from './pages/ApiKeys';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/plan" element={<RoutePlanner />} />
           <Route path="/about" element={<About />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/api-keys" element={<ApiKeys />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<Profile />} />

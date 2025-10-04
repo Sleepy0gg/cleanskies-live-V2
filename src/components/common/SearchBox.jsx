@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadJson, saveJson } from '../../lib/storage';
+import { geocodeLocation } from '../../lib/realApi';
 
 const MOCK_LOCATIONS = [
   { name: 'New York, US', lat: 40.7128, lon: -74.0060 },
@@ -11,13 +12,50 @@ const MOCK_LOCATIONS = [
 export default function SearchBox({ onSelect }) {
   const [q, setQ] = useState('');
   const [favorites, setFavorites] = useState(() => loadJson('cs_live_favs', []));
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  
   useEffect(() => saveJson('cs_live_favs', favorites), [favorites]);
+
+  // Debounced search
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) {
+      setSearchResults([]);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const results = await geocodeLocation(term);
+        const formatted = results.map(r => ({
+          name: `${r.name}, ${r.country}`,
+          lat: r.lat,
+          lon: r.lon
+        }));
+        setSearchResults(formatted);
+      } catch (error) {
+        console.error('Geocoding failed:', error);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [q]);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return MOCK_LOCATIONS;
+    if (!term) return [...favorites, ...MOCK_LOCATIONS];
+    
+    if (searchResults.length > 0) {
+      return searchResults;
+    }
+    
     return MOCK_LOCATIONS.filter(l => l.name.toLowerCase().includes(term));
-  }, [q]);
+  }, [q, searchResults, favorites]);
 
   const toggleFav = (loc) => {
     setFavorites(prev => prev.find(f => f.name === loc.name)
